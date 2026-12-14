@@ -80,7 +80,7 @@ public sealed class McpSessionRegistry
 
             if (_sessions.TryRemove(new KeyValuePair<string, Entry>(sessionId, entry)))
             {
-                await entry.Host.DisposeAsync().ConfigureAwait(false);
+                await entry.Host.CloseAsync().ConfigureAwait(false);
             }
 
             cancellationToken.ThrowIfCancellationRequested();
