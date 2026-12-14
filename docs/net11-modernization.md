@@ -1,6 +1,7 @@
 # .NET 11 / C# 15 modernization catalog
 
-Status: **awaiting owner review.** Nothing in this catalog has been implemented yet.
+Status: **in progress.** The owner reviewed the catalog on 2026-12-14. Done: M5, S2 and S3. Moved to issues: M3 (#60), M4 (#61) and M6 (#62).
+Still waiting for a decision: M1, M2a, M2b and M7.
 Phase 1 (`upgrade/net11-migrate`) is complete: it targets net11.0, has no behavior change,
 builds with 0 warnings, and passes 474/474 tests.
 
@@ -33,15 +34,17 @@ EF Core 11 does not apply: the repo doesn't use EF Core.
 
 | # | Item | Sites | Risk | Status |
 |---|---|---|---|---|
-| M1 | Process APIs: concurrent capture with `RunAndCaptureText`, and dispose the shell-launch `Process` | 2 | none | proposed |
-| M2a | `closed` hierarchy: `SessionConnection` (Mcp host) | 1 type, 2 switches | none | proposed |
+| M1 | Process APIs: concurrent capture with `RunAndCaptureText`, and dispose the shell-launch `Process` | 2 | none | proposed, awaiting go-ahead |
+| M2a | `closed` hierarchy: `SessionConnection` (Mcp host) | 1 type, 2 switches | none | proposed, awaiting go-ahead |
 | M2b | `closed` hierarchies in Core: `Recurrence`, `FilterNode`, `FormulaNode`, `ProjectCommand` | 4 types, 6 switches | **public API** | needs decision |
-| M3 | `Base64Url` instead of hand-rolled base64url (fixes a decode bug) | 3 | behavioral (bug fix) | needs decision |
-| M4 | Exact `TimeSpan` → `decimal` minutes in `ProjectStats` | 2 | behavioral | needs decision |
-| M5 | Let OpenAPI use the 3.2 default (drop the Phase 1 pin) | 1 | wire (docs) | needs decision |
-| M6 | Declare binary file responses for the 3 download endpoints | 3 | none (OpenAPI doc only) | proposed |
-| M7 | Run-level `dotnet test --timeout` in CI | 1 | none | proposed |
-| S1–S9 | Considered and not proposed | — | — | skipped |
+| M3 | `Base64Url` instead of hand-rolled base64url (fixes a decode bug) | 3 | behavioral (bug fix) | moved to issue #60 |
+| M4 | Exact `TimeSpan` → `decimal` minutes in `ProjectStats` | 2 | behavioral | moved to issue #61 |
+| M5 | Let OpenAPI use the 3.2 default (drop the Phase 1 pin) | 1 | wire (docs) | **done** (`upgrade/net11-m5-openapi32`) |
+| M6 | Declare binary file responses for the 3 download endpoints | 3 | none (OpenAPI doc only) | moved to issue #62 |
+| M7 | Run-level `dotnet test --timeout` in CI | 1 | none | proposed, awaiting go-ahead |
+| S2 | C# 15 collection-expression arguments `[with(comparer)]` | 6 | none | **done** (`upgrade/net11-s2-collection-syntax`) |
+| S3 | Runtime async for all projects | 1 (Directory.Build.props) | perf | **done** (`upgrade/net11-s3-runtime-async`) |
+| S1, S4–S9 | Considered and not proposed | — | — | skipped |
 
 ## Proposed / needs decision
 
@@ -76,6 +79,12 @@ so it is not an option here.
 
 ### M2 — Closed hierarchies (`doc:cs15`, `doc:closed`)
 
+**What `closed` means, in plain terms:** `closed` is a new C# 15 keyword for a base type.
+It says "every subtype of this type is declared here, in this project." The compiler can then
+check that a `switch` over the type handles every subtype. A forgotten case becomes a build error,
+where today it only shows up at run time as an "Unknown …" exception. The cost is that no other
+project can add new subtypes of the type.
+
 Five `abstract record` bases have a fixed set of `sealed record` subtypes, all in the same
 assembly. Today, switches over them end with `_ => throw …("Unknown …")`, so a subtype that
 a switch forgets only fails at run time.
@@ -104,7 +113,7 @@ warning, and that leaving a subtype out raises CS8509.
 - Method: edit by hand. There is no analyzer or code fix for "use closed" (`doc:cs15` and
   `doc:closed` list none).
 
-### M3 — `System.Buffers.Text.Base64Url` (API docs: https://learn.microsoft.com/en-us/dotnet/api/system.buffers.text.base64url)
+### M3 — moved to issue #60: `System.Buffers.Text.Base64Url` (API docs: https://learn.microsoft.com/en-us/dotnet/api/system.buffers.text.base64url)
 
 Base64url is written by hand in three places:
 
@@ -123,7 +132,7 @@ fixes a bug.
 - Occurrences: 3. Risk: **behavioral**, because the third site starts returning names that it
   silently dropped before. No tests cover any of the three, so the change would add tests.
 
-### M4 — Exact minute deltas in `ProjectStats` (`skill:migrate` core-libraries; https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/11/decimal-biginteger-floating-point-conversions)
+### M4 — moved to issue #61: Exact minute deltas in `ProjectStats` (`skill:migrate` core-libraries; https://learn.microsoft.com/en-us/dotnet/core/compatibility/core-libraries/11/decimal-biginteger-floating-point-conversions)
 
 `src/Project27.Core/Tracking/ProjectStats.cs:45` and `:50` compute
 `(decimal)(a - b).TotalMinutes`, a `double`-to-`decimal` cast. .NET 11 now rounds this conversion
@@ -139,7 +148,12 @@ this pattern at `Time/WorkCalendar.WorkingTime.cs:132`. It is exact, so it match
 - I reviewed the other `(decimal)`, `Convert.ToDecimal` and `Math.Round` sites. All of them
   operate on `decimal`, not `double`, so they are unaffected.
 
-### M5 — OpenAPI 3.2 (`skill:migrate` aspnetcore; https://learn.microsoft.com/en-us/aspnet/core/breaking-changes/11/openapi-version-default-3-2)
+### M5 — OpenAPI 3.2 — **done**
+
+The owner confirmed that nothing outside the repo reads `/openapi/v1.json`. The pin is removed and
+the document now reports `"openapi": "3.2.0"`. Build: 0 warnings; tests: 474/474.
+
+#### Original analysis (`skill:migrate` aspnetcore; https://learn.microsoft.com/en-us/aspnet/core/breaking-changes/11/openapi-version-default-3-2)
 
 Phase 1 pinned `OpenApiVersion = OpenApi3_1` in `src/Project27.Server/Program.cs` to keep the
 .NET 10 output. Removing the pin moves the document to 3.2.0.
@@ -150,7 +164,7 @@ generation in `web/` and no snapshot tests).
 - Risk: **wire**, for the documentation contract only. This needs your call: do any external
   tools read `/openapi/v1.json`?
 
-### M6 — Binary file responses in OpenAPI (`doc:aspnet` "Describe binary file responses")
+### M6 — moved to issue #62: Binary file responses in OpenAPI (`doc:aspnet` "Describe binary file responses")
 
 `GET /export/csv`, `/file` and `/export/mspdi` (`src/Project27.Server/ProjectEndpoints.cs:333`,
 `:367`, `:394`) return `Results.File(...)` with no response metadata. The page says the binary
@@ -158,6 +172,43 @@ schema is emitted when the endpoint is annotated with `.Produces<FileContentHttp
 
 - Occurrences: 3. Risk: none. Only the dev-only OpenAPI document changes, and run-time
   responses are unchanged.
+
+### S2 — Collection-expression arguments (`doc:cs15`) — **done**
+
+The owner asked for this in scope, so it was reversed from "skipped (cosmetic)". There are six
+`new Dictionary/HashSet<…>(comparer)` sites. They now read `Dictionary<…> x = [with(StringComparer.OrdinalIgnoreCase)]`.
+
+- Three of them were done by the IDE0028 code fix (`dotnet format style --diagnostics IDE0028`):
+  `Core/Fields/FieldCatalog.cs:34`, `Core/Project.cs:510`, `Core/ProjectTask.cs:471`.
+- Three were done by hand, because they are `var` declarations and need an explicit target type:
+  `Mcp/Program.cs:237`, `Core/Time/Duration.cs:179`, `Cli/Completion/CompletionEngine.cs:85`.
+- `Core/Fields/CustomFields.cs:40` is unchanged. It is a keyed initializer typed as
+  `IReadOnlyDictionary`, and C# 15 collection expressions don't cover that.
+- Not applied: the same code-fix scan reports 18 more IDE0028/IDE0090 sites (15 are
+  System.CommandLine `command.Add(...)` builders) and 4 IDE0305 sites (`.ToList()` → `[.. x]`).
+  Those are C# 12 collection expressions, not the C# 15 syntax (see Q9).
+- Build: 0 warnings; tests: 474/474.
+
+### S3 — Runtime async (`doc:runtime`) — **done**
+
+The owner asked for this in scope. `Directory.Build.props` now sets
+`<Features>$(Features);runtime-async=on</Features>`. I confirmed in the IL that it takes effect:
+`Project27.Server.dll` goes from 64 compiler-generated `IAsyncStateMachine` types to 1 (an async
+iterator), with 63 methods marked as runtime-async.
+
+The benchmark was an HTTP load test against the Release server: SQLite storage, the apex example
+project, `GET` schedule/view/usage/history/projects, concurrency 8, 2000 requests per round,
+warm-up round discarded, two A/B runs, on linux-arm64 (Raspberry Pi), with the client on the same host:
+
+| | Throughput (mean of rounds) | p50 | Server RSS after load |
+|---|---|---|---|
+| runtime async off | 152.1 req/s | ~27.8 ms | 180.6 / 186.4 MB |
+| runtime async on | 153.8 req/s | ~28.4 ms | 168.5 / 174.8 MB |
+
+Throughput changes by +1%, which is inside the ±3% spread between rounds, so it is not a measurable
+gain on this workload. RSS is about 6% lower in both runs, but that's only two samples. The build
+is clean (0 warnings), tests pass 474/474, the Server and MCP Release publishes succeed, and the
+MCP server answers `initialize` and `tools/list` over stdio.
 
 ### M7 — Run-level test timeout in CI (`doc:sdk` "Test improvements")
 
@@ -172,8 +223,6 @@ job limit. A local run takes about 1.5 min, so a limit such as `20m` is generous
 | # | Pattern / feature | Source | Finding | Status |
 |---|---|---|---|---|
 | S1 | `InferClosedTypePolymorphism` for `ProjectCommand` (would drop 36 `[JsonDerivedType]` attributes) | `doc:libs`, `doc:stj-poly` | Inference uses the simple type name (`"AddTaskCommand"`), not `"addTask"`. That changes the wire contract with `web/` and saved command history | skipped (wire) |
-| S2 | Collection-expression arguments `[with(StringComparer.OrdinalIgnoreCase), ...]` | `doc:cs15` | 5 sites (`Mcp/Program.cs:237`, `Core/ProjectTask.cs:471`, `Core/Time/Duration.cs:179`, `Core/Fields/CustomFields.cs:40`, `Cli/Completion/CompletionEngine.cs:85`) | skipped (cosmetic) |
-| S3 | Runtime async (`<Features>runtime-async=on</Features>`) | `doc:runtime` | Not on by default for net11.0 (I checked the effective `Features` property). This is a perf change, and the repo has no benchmark to give before/after numbers | skipped (perf, no numbers); see Q6 |
 | S4 | IDE0410 (labeled `break`/`continue` instead of flags or `goto`) | `doc:cs15` | 0 `goto` or flag-break sites found. On SDK 11.0.101 the rule fired neither in the build nor in `dotnet format` on a test case, so enabling it in `.editorconfig` would enforce nothing | skipped |
 | S5 | `JsonNamingPolicy.PascalCase`, `GetTypeInfo<T>()`, `TryGetTypeInfo<T>()` | `skill:stj` | 0 custom naming policies and 0 `GetTypeInfo(typeof(T))` casts | not applicable |
 | S6 | `LeftJoin` / `RightJoin` / `FullJoin` | `doc:libs` | The 3 `DefaultIfEmpty` uses are aggregates, not joins | not applicable |
@@ -184,22 +233,21 @@ job limit. A local run takes about 1.5 min, so a limit such as `20m` is generous
 ## Questions for the owner
 
 - **Q1 (M2b, public API):** May Core's `Recurrence`, `FilterNode`, `FormulaNode` and
-  `ProjectCommand` become `closed`? It means no subtypes outside Project27.Core, and the spec
-  calls it a possible breaking change for consumers.
-- **Q2 (M3, bug):** Should `p27 whoami` / `login` start showing display names that it currently
-  drops for some tokens?
-- **Q3 (M5):** Does anything outside the repo read `/openapi/v1.json`? If not, should it move to 3.2?
+  `ProjectCommand` become `closed` (see "What `closed` means" under M2)? It means no
+  subtypes can be declared outside Project27.Core.
+- **Q2:** Should M1 (Process APIs), M2a (`closed` on the MCP host's `SessionConnection`) and M7
+  (CI test timeout) go ahead? They have no behavior change.
 - **Q4:** `Directory.Packages.props` still has `Microsoft.Extensions.Hosting`, but no project
-  references it (Mcp gets it from the `Microsoft.AspNetCore.App` framework). Should it be
-  removed? I didn't propose it as an item because no .NET 11 doc covers it.
+  references it (Mcp gets it from the `Microsoft.AspNetCore.App` framework). Should it be removed?
 - **Q5:** Union types for formula values (S7). Is that worth an epic of its own?
-- **Q6:** Do you want runtime async (S3) assessed? It needs a benchmark first, for example
-  timing the Postgres smoke script or a BenchmarkDotNet project for scheduling.
 - **Q7:** `Project27.Core.csproj` repeats `TargetFramework`, `ImplicitUsings` and `Nullable` from
-  `Directory.Build.props`, which is what caused the "Core sets net10.0 itself" gotcha. Should those
-  lines be removed? It's not .NET 11 specific, so it's not a catalog item.
-- **Q8:** Nothing tests the Postgres store, neither the suite nor CI. Phase 1 checked it by hand
-  (see the Phase 1 PR). Do you want a CI job with a Postgres service?
+  `Directory.Build.props`. Should those lines be removed?
+- **Q9:** Should the older C# 12 collection-expression code fixes (22 sites, mostly
+  System.CommandLine builders) also be applied? I'd leave them, since that's style churn.
+
+Resolved: the earlier M3 question is now issue #60. Q3 was answered: nobody reads the OpenAPI document, so M5 was
+done. Q6 was answered: the owner asked for runtime async, so S3 was done. Q8 (Postgres CI) is
+dropped at the owner's request.
 
 ## Plan once approved
 
