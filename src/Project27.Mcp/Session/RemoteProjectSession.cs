@@ -44,7 +44,7 @@ internal sealed record RemoteCommandsResponse(int Version, IReadOnlyList<int?> C
 /// dispose if this session was the one that acquired it (mirrors the CLI's `p27 --server`
 /// inferred-keep rule, E19).
 /// </summary>
-public sealed class RemoteProjectSession : IProjectSession
+public sealed class RemoteProjectSession : IProjectSession, IAsyncDisposable
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {

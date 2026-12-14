@@ -45,7 +45,8 @@ Specs: `docs/spec/01…04, 06, 07, 08, 09, 13, 14`. Deviations from MS Project: 
 - Working-time arithmetic = extension methods on `IWorkSchedule` (`WorkScheduleArithmetic`); `ScheduleIntersection` combines task × resource calendars.
 - Triangle (`EffortTriangle`): edits via `Assignment.SetWork/SetUnits/SetContour` and the `ProjectTask.Duration` setter; **restore paths bypass it** (mapper restores tasks before assignments exist).
 - Costs/assignment dates are outputs of `Recalculate`; `Task.Cost`/`WorkMinutes` roll up excluding inactive children.
-- xUnit v3: explicit `using Xunit;` (no global usings); `Assert.Throws<T>` is exact-type; fixtures need parameterless ctors; xUnit1051 wants `TestContext.Current.CancellationToken`.
+- xUnit v4 runs on Microsoft.Testing.Platform (opted in via `global.json`): `dotnet test` takes `--project <path>`, filters are `--filter-class`/`--filter-method`, TRX is `--report-xunit-trx`.
+- xUnit v3/v4: explicit `using Xunit;` (no global usings); `Assert.Throws<T>` is exact-type; fixtures need parameterless ctors; xUnit1051 wants `TestContext.Current.CancellationToken`.
 - `Project.SetBaseline` reads the *current* `Start`/`Finish`/`Cost`, so it must run on an already-recalculated aggregate — every endpoint that loads a document must call `Recalculate()` right after `FromDocument` (not just at the end of a command batch), or a lone `setBaseline` command captures nulls.
 
 ## Persistence

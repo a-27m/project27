@@ -9,7 +9,7 @@ using CoreViews = Project27.Core.Views;
 namespace Project27.Mcp.Session;
 
 /// <summary>A local `.p27` file, opened once for the process lifetime (mirrors CLI local mode).</summary>
-public sealed class LocalProjectSession : IProjectSession
+public sealed class LocalProjectSession : IProjectSession, IAsyncDisposable
 {
     private readonly SqliteProjectStore _store;
     private readonly Project _project;

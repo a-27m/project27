@@ -8,7 +8,7 @@ namespace Project27.Mcp.Session;
 /// (<see cref="RemoteProjectSession"/>). Tool classes depend only on this interface so the
 /// same tool code works in both modes (D1/D4: engine parity across hosts).
 /// </summary>
-public interface IProjectSession : IAsyncDisposable
+public interface IProjectSession
 {
     public Task<ProjectSummary> GetProjectAsync(CancellationToken cancellationToken);
 

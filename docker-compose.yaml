@@ -42,14 +42,14 @@ services:
       - "5173:8080"
 
   postgres:
-    image: postgres:18-alpine
+    image: postgres:19-alpine
     profiles: [postgres]
     environment:
       POSTGRES_DB: project27
       POSTGRES_USER: project27
       POSTGRES_PASSWORD: project27
     volumes:
-      - postgres-data:/var/lib/postgresql/data
+      - postgres-data:/var/lib/postgresql
 
 volumes:
   server-data:

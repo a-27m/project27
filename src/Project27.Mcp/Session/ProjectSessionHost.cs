@@ -146,5 +146,11 @@ public sealed class ProjectSessionHost(SessionConnection connection) : IProjectS
     public Task<CommandResult> ApplyAsync(IReadOnlyList<ProjectCommand> commands, CancellationToken cancellationToken)
         => Current.ApplyAsync(commands, cancellationToken);
 
-    public ValueTask DisposeAsync() => _current?.DisposeAsync() ?? ValueTask.CompletedTask;
+    /// <summary>
+    /// Releases the open project, including a checkout this session acquired. Deliberately not
+    /// <see cref="IAsyncDisposable"/>: HTTP mode hands the host to each request through a scoped
+    /// factory, and DI would dispose it when that request ends. Its lifetime belongs to
+    /// <see cref="McpSessionRegistry"/> (stdio: to Program.cs).
+    /// </summary>
+    public ValueTask CloseAsync() => (_current as IAsyncDisposable)?.DisposeAsync() ?? ValueTask.CompletedTask;
 }
