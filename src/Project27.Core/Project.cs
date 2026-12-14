@@ -507,7 +507,7 @@ public sealed class Project
 
     // --------------------------------------------------------- custom fields
 
-    private readonly Dictionary<string, Fields.CustomFieldDefinition> _customFields = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, Fields.CustomFieldDefinition> _customFields = [with(StringComparer.OrdinalIgnoreCase)];
 
     public IReadOnlyCollection<Fields.CustomFieldDefinition> CustomFields => _customFields.Values;
 

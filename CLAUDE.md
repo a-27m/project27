@@ -5,7 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```sh
-# .NET (net10.0, central package management)
+# .NET (net11.0, central package management)
 dotnet build Project27.slnx                                          # must stay at 0 warnings
 dotnet test                                                          # all suites
 dotnet test --project tests/Project27.Core.Tests                     # one suite

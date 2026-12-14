@@ -17,7 +17,7 @@ on:
         description: '.NET SDK version to use'
         required: false
         type: string
-        default: '10.0.x'
+        default: '11.0.x'
     outputs:
       build-result:
         description: 'Build result (success/failure)'

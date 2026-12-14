@@ -31,7 +31,7 @@ public sealed record FieldDefinition(string Key, string Caption, FieldKind Kind,
 /// </summary>
 public static class FieldCatalog
 {
-    private static readonly Dictionary<string, FieldDefinition> Fields = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, FieldDefinition> Fields = [with(StringComparer.OrdinalIgnoreCase)];
 
     public static IReadOnlyCollection<FieldDefinition> All => Fields.Values;
 

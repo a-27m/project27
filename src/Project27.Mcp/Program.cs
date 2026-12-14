@@ -234,7 +234,7 @@ static bool IsUserFacing(Exception exception) => exception is ProjectSessionExce
 
 static Dictionary<string, string> ParseArguments(string[] args)
 {
-    var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    Dictionary<string, string> result = [with(StringComparer.OrdinalIgnoreCase)];
     for (var i = 0; i < args.Length - 1; i++)
     {
         if (args[i].StartsWith("--", StringComparison.Ordinal))

@@ -176,7 +176,7 @@ public readonly record struct Duration
             (DurationUnit.Weeks, ["w", "wk", "wks", "week", "weeks"]),
             (DurationUnit.Months, ["mo", "mon", "mons", "month", "months"]),
         };
-        var map = new Dictionary<string, DurationUnit>(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, DurationUnit> map = [with(StringComparer.OrdinalIgnoreCase)];
         foreach (var (unit, aliases) in bases)
         {
             // Elapsed units are the same aliases with an "e" prefix, offset in the enum.

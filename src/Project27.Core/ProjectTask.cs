@@ -468,7 +468,7 @@ public sealed class ProjectTask
             throw new ArgumentException($"'{value}' is not a {field.Kind} value for '{field.Caption}'.", nameof(value));
         }
 
-        (_customValues ??= new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase))[field.Id]
+        (_customValues ??= [with(StringComparer.OrdinalIgnoreCase)])[field.Id]
             = value is int whole ? (decimal)whole : value;
     }
 
