@@ -8,8 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # .NET (net10.0, central package management)
 dotnet build Project27.slnx                                          # must stay at 0 warnings
 dotnet test                                                          # all suites
-dotnet test tests/Project27.Core.Tests                               # one suite
-dotnet test tests/Project27.Core.Tests --filter "FullyQualifiedName~OutlineTests"   # one class/test
+dotnet test --project tests/Project27.Core.Tests                     # one suite
+dotnet test --project tests/Project27.Core.Tests --filter-class "*OutlineTests"     # one class (--filter-method for one test)
 
 # Run the hosts
 dotnet run --project src/Project27.Cli -- task list                  # CLI (p27) on the .p27 file in cwd

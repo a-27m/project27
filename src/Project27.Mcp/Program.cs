@@ -181,7 +181,9 @@ static async Task RunHttpAsync(Dictionary<string, string> arguments)
     });
     builder.Services.AddScoped<IProjectSession>(sp => sp.GetRequiredService<ProjectSessionHost>());
 
-    builder.Services.AddMcpServer().WithHttpTransport().WithToolsFromAssembly()
+    // Stateful is load-bearing: McpSessionRegistry keys the open project and its checkout on
+    // Mcp-Session-Id, and the SDK's default (stateless since 2.0) issues no session id at all.
+    builder.Services.AddMcpServer().WithHttpTransport(options => options.Stateless = false).WithToolsFromAssembly()
         .WithRequestFilters(filters => filters.AddCallToolFilter(next => async (context, cancellationToken) =>
         {
             try
