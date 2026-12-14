@@ -7,7 +7,7 @@ namespace Project27.Cli.Tests;
 
 internal sealed record CliResult(int ExitCode, string Stdout, string Stderr)
 {
-    public JsonElement Json() => JsonDocument.Parse(Stdout).RootElement.Clone();
+    public JsonElement Json() => JsonElement.Parse(Stdout);
 }
 
 /// <summary>Runs the command tree in-process with captured output.</summary>
