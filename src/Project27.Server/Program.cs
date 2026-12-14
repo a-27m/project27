@@ -13,7 +13,8 @@ builder.Services.AddSingleton(new LockingOptions(
     TimeSpan.FromMinutes(builder.Configuration.GetValue("Locking:StaleAfterMinutes", 30))));
 builder.Services.AddSingleton<ProjectEventBroker>();
 builder.Services.AddProblemDetails();
-builder.Services.AddOpenApi();
+// ASP.NET Core 11 defaults to OpenAPI 3.2; keep emitting 3.1 as on .NET 10 until consumers are checked.
+builder.Services.AddOpenApi(options => options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_1);
 
 var app = builder.Build();
 
