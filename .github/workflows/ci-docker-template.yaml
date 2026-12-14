@@ -18,7 +18,7 @@ on:
         description: '.NET SDK version'
         required: false
         type: string
-        default: '10.0.x'
+        default: '11.0.x'
       dockerfile-path:
         description: 'Path to Dockerfile'
         required: false

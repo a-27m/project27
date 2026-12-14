@@ -85,7 +85,7 @@ Every web operation has a CLI equivalent (D4).
 
 ## D9 — Conventions
 
-- .NET 10, C# latest, nullable enabled, warnings as errors, central package management.
+- .NET 11 (amended 2026-12), C# latest, warnings as errors, central package management.
 - xUnit v3 for tests. Engine behavior is locked by golden-scenario tests.
 - Conventional commits. YAML files use the `.yaml` extension.
 - Namespaces/solution: `Project27.*`; CLI binary: `p27`; local project file: `.p27`.

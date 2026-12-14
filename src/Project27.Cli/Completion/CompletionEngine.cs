@@ -82,7 +82,7 @@ internal static class CompletionEngine
 
     private static IEnumerable<Candidate> OptionNames(Command command, List<Option> inScope)
     {
-        var seen = new HashSet<string>(StringComparer.Ordinal);
+        HashSet<string> seen = [with(StringComparer.Ordinal)];
         foreach (var option in inScope.Where(o => !o.Hidden))
         {
             foreach (var name in Names(option))

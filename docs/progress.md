@@ -33,8 +33,9 @@ Specs: `docs/spec/01…04, 06, 07, 08, 09, 13, 14`. Deviations from MS Project: 
 - `dotnet build Project27.slnx` — must stay at **0 warnings** (TreatWarningsAsErrors).
 - `dotnet test` — all suites; counts at phase 8 close: Core 165, Storage 3,
   Server 17, Cli 63 (248 total) + web 21 (Vitest), all green.
-- net10.0, central package management. Pinned overrides for vulnerable
-  transitives: SQLitePCLRaw.bundle_e_sqlite3 3.0.3, Microsoft.OpenApi 2.10.0.
+- net11.0, central package management. Pinned override for a vulnerable
+  transitive: Microsoft.Bcl.Cryptography (IdentityModel under JwtBearer still
+  asks for 10.0.2).
 
 ## Engine facts that bite (verified, easy to forget)
 
