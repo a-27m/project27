@@ -91,7 +91,7 @@ static async Task RunStdioAsync(Dictionary<string, string> arguments, string[] a
     }
     finally
     {
-        await sessionHost.DisposeAsync().ConfigureAwait(false);
+        await sessionHost.CloseAsync().ConfigureAwait(false);
     }
 }
 

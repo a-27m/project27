@@ -70,6 +70,12 @@ differs, not just the wire format.
   gives no guarantee a `Scoped` registration resolves to the same instance
   across the multiple independent POSTs one MCP session spans. Verified
   empirically, not just read about (see `McpSessionRegistryTests`).
+- **The registry owns each host; DI must not.** The scoped registration only
+  hands the session's host to one request, so `ProjectSessionHost` is
+  deliberately not `IAsyncDisposable`: if it were, DI would dispose it (closing
+  its `HttpClient` and releasing the checkout) when that request ended. The
+  transport is also explicitly stateful (`Stateless = false`), because
+  stateless mode issues no `Mcp-Session-Id`. `HttpTransportTests` covers both.
 - **The forwarded bearer token is read live, not captured once.** `McpSessionRegistry.GetOrCreate`
   hands `RemoteConnection` a closure over the live `IHttpContextAccessor`,
   invoked fresh on every outbound call — so a token refresh mid-session is
@@ -184,7 +190,7 @@ Host --> Mcp : CommandResult
 Mcp --> Client : result
 
 Client -> Mcp : stdin closed / process exit
-Mcp -> Host : DisposeAsync()
+Mcp -> Host : CloseAsync()
 Host -> Session : DisposeAsync()
 opt this process acquired the checkout lock
   Session -> Server : DELETE /lock (best-effort)
@@ -294,7 +300,7 @@ loop every 1 minute (PeriodicTimer)
   Registry -> Registry : for each entry: LastTouchedUtc vs (now - idleAfter)
   alt entry idle past threshold
     Registry -> Registry : TryRemove(sessionId)
-    Registry -> Host : DisposeAsync()
+    Registry -> Host : CloseAsync()
     Host -> Remote : DisposeAsync()
     opt this session acquired the checkout lock
       Remote -> Server : DELETE /api/projects/{id}/lock (best-effort)
